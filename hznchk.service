@@ -1,0 +1,14 @@
+# /etc/systemd/system/hznchk.service  - servizio systemd (Debian)
+[Unit]
+Description=hznchk - monitor uptime con failover IP Hetzner
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/hznchk.sh /etc/hznchk.conf
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
