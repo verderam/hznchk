@@ -1,0 +1,9 @@
+# /etc/logrotate.d/hznchk   (apk add logrotate)
+/var/log/hznchk.log {
+	weekly
+	rotate 8
+	compress
+	missingok
+	notifempty
+	copytruncate
+}

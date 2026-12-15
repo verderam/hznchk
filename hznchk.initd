@@ -1,0 +1,39 @@
+#!/sbin/openrc-run
+# /etc/init.d/hznchk  - servizio OpenRC (Alpine Linux)
+#
+# Installazione:
+#   apk add curl
+#   install -m 0755 hznchk.sh    /usr/local/bin/hznchk.sh
+#   install -m 0600 hznchk.conf.example /etc/hznchk.conf
+#   install -m 0755 hznchk.initd /etc/init.d/hznchk
+#   mkdir -p /etc/hznchk.d
+#   rc-update add hznchk default
+#   rc-service hznchk start
+
+name="hznchk"
+description="Monitor uptime con failover IP Hetzner"
+
+: "${cfgfile:=/etc/hznchk.conf}"
+: "${logfile:=/var/log/hznchk.log}"
+
+command="/usr/local/bin/hznchk.sh"
+command_args="$cfgfile"
+command_user="root"            # serve per ping e per scrivere in /var/log
+supervisor="supervise-daemon"  # riavvia lo script se termina
+respawn_delay=10
+respawn_max=0                  # nessun limite ai riavvii
+error_log="$logfile"           # stderr dello script (es. errori fatali) nello stesso log
+
+depend() {
+	need net
+	use dns logger
+	after firewall ntpd chronyd
+}
+
+start_pre() {
+	if [ ! -r "$cfgfile" ]; then
+		eerror "configurazione mancante: $cfgfile"
+		return 1
+	fi
+	checkpath --file --mode 0640 --owner root:root "$logfile"
+}

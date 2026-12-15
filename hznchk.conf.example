@@ -1,0 +1,21 @@
+# /etc/hznchk.conf  (chmod 600: contiene credenziali)
+ROBOT_USER="#ws+XXXXXXXX"        # utente Robot *webservice*, non quello di login
+ROBOT_PASS="changeme"
+FAILOVER_IP="203.0.113.60"
+MASTER="198.51.100.10"           # IP principali dei due server
+SLAVE="198.51.100.20"
+CHECK_URL="https://www.example.com/health"
+
+# Verifica della rete locale prima dello switch (liste separate da spazio).
+# Lo switch avviene solo se risponde la maggioranza (>50%) dei WEB_PROBES;
+# altrimenti si pingano PING_PROBES e il default gateway (rilevato in automatico)
+# e si registra un ERRORE RETE nel log, senza switch. Meglio un numero dispari di URL.
+WEB_PROBES="https://www.google.com https://www.cloudflare.com https://www.microsoft.com"
+PING_PROBES="1.1.1.1 8.8.8.8 9.9.9.9"
+
+INTERVAL=10
+TIMEOUT=5
+DOWN_AFTER=60
+COOLDOWN=900
+LOG_FILE="/var/log/hznchk.log"
+HOOK_DIR="/etc/hznchk.d" # eseguibili lanciati dopo lo switch (env: FAILOVER_IP FROM_IP TO_IP)
